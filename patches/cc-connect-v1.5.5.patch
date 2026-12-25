@@ -1,0 +1,138 @@
+--- a/platform/qqbot/qqbot.go
++++ b/platform/qqbot/qqbot.go
+@@ -67,6 +67,8 @@
+ 
+ // Platform implements core.Platform for the official QQ Bot API v2.
+ type Platform struct {
++	groupLink             func(string)
++	groupHandler          func(string, json.RawMessage)
+ 	appID                 string
+ 	appSecret             string
+ 	sandbox               bool
+@@ -307,6 +309,9 @@
+ 
+ // apiRequestJSON is like apiRequest but also decodes the response body into result.
+ func (p *Platform) apiRequestJSON(method, url string, body any, result any) error {
++	return p.apiRequestJSONContext(context.Background(), method, url, body, result)
++}
++func (p *Platform) apiRequestJSONContext(ctx context.Context, method, url string, body any, result any) error {
+ 	var bodyReader io.Reader
+ 	if body != nil {
+ 		data, err := json.Marshal(body)
+@@ -321,7 +326,7 @@
+ 		return fmt.Errorf("qqbot: get token: %w", err)
+ 	}
+ 
+-	req, err := http.NewRequest(method, url, bodyReader)
++	req, err := http.NewRequestWithContext(ctx, method, url, bodyReader)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -345,7 +350,7 @@
+ 			data, _ := json.Marshal(body)
+ 			bodyReader = bytes.NewReader(data)
+ 		}
+-		req2, err := http.NewRequest(method, url, bodyReader)
++		req2, err := http.NewRequestWithContext(ctx, method, url, bodyReader)
+ 		if err != nil {
+ 			return fmt.Errorf("qqbot: build retry request: %w", err)
+ 		}
+@@ -786,7 +791,8 @@
+ 		p.lastSeq.Store(*msg.S)
+ 	}
+ 
+-	slog.Info("qqbot: gateway READY", "session_id", p.sessionID)
++	slog.Info("qqbot: gateway READY")
++	p.linkEvent("ready")
+ 	return nil
+ }
+ 
+@@ -881,6 +887,7 @@
+ 			p.triggerReconnect(ctx)
+ 			return
+ 		case opHeartbeatACK:
++			p.linkEvent("ack")
+ 			p.heartbeatOK.Store(true)
+ 		}
+ 	}
+@@ -888,6 +895,7 @@
+ 
+ func (p *Platform) triggerReconnect(_ context.Context) {
+ 	if p.reconnecting.CompareAndSwap(false, true) {
++		p.linkEvent("lost")
+ 		go func() {
+ 			defer p.reconnecting.Store(false)
+ 			// Use the platform lifetime context, NOT the per-connection context
+@@ -1006,6 +1014,9 @@
+ 		return
+ 	}
+ 	slog.Error("qqbot: failed to reconnect after max attempts", "attempts", maxReconnectAttempts)
++	if p.groupHandler != nil {
++		p.cancel()
++	}
+ }
+ 
+ func (p *Platform) sendResume(conn *websocket.Conn, token string) error {
+@@ -1028,6 +1039,15 @@
+ // ---------------------------------------------------------------------------
+ 
+ func (p *Platform) handleDispatch(eventType string, data json.RawMessage) {
++	if eventType == "RESUMED" {
++		p.linkEvent("ready")
++	}
++	if p.groupHandler != nil {
++		if eventType == "GROUP_BOT_RECV_SCOPE_CHANGE" || eventType == "GROUP_MESSAGE_CREATE" || eventType == "GROUP_AT_MESSAGE_CREATE" {
++			p.groupHandler(eventType, data)
++		}
++		return
++	}
+ 	switch eventType {
+ 	case "GROUP_AT_MESSAGE_CREATE":
+ 		p.handleGroupMessage(data)
+@@ -1377,7 +1397,7 @@
+ 	if msgID == "" {
+ 		msgID = strings.TrimSpace(resp.MsgID)
+ 	}
+-	if msgID != "" {
++	if msgID != "" && p.groupHandler == nil {
+ 		p.cacheMessage(msgID, content)
+ 	}
+ 	return nil
+--- a/agent/codex/appserver_session.go
++++ b/agent/codex/appserver_session.go
+@@ -156,6 +156,7 @@
+ 
+ // appServerSession owns the stdio JSON-RPC transport and the active thread state.
+ type appServerSession struct {
++	qqCompacted       atomic.Bool
+ 	cliBin            string
+ 	cliExtraArgs      []string
+ 	url               string
+@@ -399,6 +400,7 @@
+ 	if resumeID != "" && resumeID != core.ContinueSession {
+ 		params := s.threadRequestParams()
+ 		params["threadId"] = resumeID
++		params["cwd"] = s.GetWorkDir()
+ 		// cc-connect only needs the thread metadata; without this Codex
+ 		// hydrates every past turn into the response, which grows with the
+ 		// thread and can reach tens of MB on one JSON-RPC line.
+@@ -1297,6 +1299,9 @@
+ }
+ 
+ func (s *appServerSession) handleNotification(method string, paramsRaw json.RawMessage) {
++	if method == "thread/compacted" {
++		s.qqCompacted.Store(true)
++	}
+ 	switch method {
+ 	case "turn/started":
+ 		var notif turnNotification
+@@ -1317,6 +1322,9 @@
+ 	case "item/completed":
+ 		var notif itemNotification
+ 		if err := json.Unmarshal(paramsRaw, &notif); err == nil && s.acceptsTurnNotification(method, notif.ThreadID, notif.TurnID) {
++			if notif.Item["type"] == "contextCompaction" {
++				s.qqCompacted.Store(true)
++			}
+ 			s.handleItemCompleted(notif.Item)
+ 		}
+ 

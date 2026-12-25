@@ -1,0 +1,4 @@
+# Unified diff context lines have a required leading space.
+patches/*.patch text eol=lf -whitespace
+*.sh text eol=lf
+qq-agent text eol=lf

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+case "${1:-help}" in
+  doctor) python3 scripts/install.py --check ;;
+  install) python3 scripts/install.py --check && ./scripts/build.sh && python3 scripts/install.py ;;
+  build) ./scripts/build.sh ;;
+  login|pair|status|start|stop|configure|purge)
+    test -f "$HOME/.qq-codex-agent/manage.py" || { echo "Run ./qq-agent install first." >&2; exit 1; }
+    exec python3 "$HOME/.qq-codex-agent/manage.py" "$@" ;;
+  *) echo 'Usage: ./qq-agent doctor | build | install | login | pair | status | start | stop | configure --help | purge' ;;
+esac

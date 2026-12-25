@@ -1,0 +1,63 @@
+# QQ bridge template. Rendered for each session before starting Codex.
+model_reasoning_effort = "medium"
+default_permissions = "qq-docs"
+approval_policy = "never"
+web_search = "disabled"
+project_doc_max_bytes = 0
+allow_login_shell = false
+[permissions.qq-docs]
+extends = ":workspace"
+[permissions.qq-docs.filesystem]
+":root" = "deny"
+":minimal" = "read"
+":tmpdir" = "deny"
+":slash_tmp" = "deny"
+"@PYTHON@" = "read"
+"@NODE@" = "read"
+"@SOFFICE@" = "read"
+"@POPPLER@" = "read"
+"@BINS@" = "read"
+"@HELPERS@" = "read"
+"@IMAGE_SKILL@" = "read"
+"@GENERATED@" = "read"
+"/System/Library/OpenSSL/openssl.cnf" = "read"
+"/System/Library/Fonts" = "read"
+# @OFFICIAL_SKILLS@
+[permissions.qq-docs.filesystem.":workspace_roots"]
+"." = "write"
+".cc-connect" = "read"
+".git" = "deny"
+".agents" = "deny"
+".codex" = "deny"
+[permissions.qq-docs.network]
+enabled = true
+allow_local_binding = false
+allow_upstream_proxy = false
+enable_socks5 = false
+enable_socks5_udp = false
+mode = "full"
+domains = { "*" = "allow" }
+[shell_environment_policy]
+inherit = "none"
+[shell_environment_policy.set]
+LANG = "en_US.UTF-8"
+PATH = "@PATH@"
+HOME = "@WORK@"
+ZDOTDIR = "@READONLY@"
+TMPDIR = "@TMP@"
+PYTHONNOUSERSITE = "1"
+RUNTIME_NODE_MODULES = "@MODULES@"
+QQ_SKILLS = "@SKILLS@"
+QQ_GENERATED_IMAGES = "@IMAGES_ENV@"
+[features]
+image_generation = true
+apps = false
+plugins = false
+hooks = false
+shell_snapshot = false
+computer_use = false
+browser_use = false
+js_repl = false
+multi_agent = false
+skill_mcp_dependency_install = false
+network_proxy = true
