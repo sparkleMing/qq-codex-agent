@@ -4,51 +4,36 @@
 
 # QQ Codex Agent
 
-> “Why does this spreadsheet take two pages to print? The second page is just the Notes column.”
+**A self-hosted QQ group bot for macOS powered by [OpenAI Codex CLI](https://github.com/openai/codex).** Work with Excel, Word, PDF and PowerPoint files, or analyze, generate and edit images directly in QQ.
 
-If you’re already typing “Send it over,” you’re probably the family Excel person.
+- **File exchange** — Send one or more files, then mention the bot with your request. It tags you in the group and returns text, images and editable files.
+- **Per-member sessions** — Each member has a separate thread and workspace. Continue editing a previous result without uploading it again.
+- **Local hosting** — One Mac connects to the [official QQ Bot API](https://bot.q.qq.com/wiki/) over an outbound WebSocket. No public IP is required. Only the host needs Codex.
 
-**QQ Codex Agent** connects [OpenAI Codex CLI](https://github.com/openai/codex) on your Mac to a QQ group bot. Your family can drop a file into the group chat, mention the bot and open the edited file on their phones.
+[Setup guide](docs/setup.md) · [Security and privacy](SECURITY.md) · [Architecture and tests](CONTRIBUTING.md) · [Report an issue](https://github.com/sparkleMing/qq-codex-agent/issues)
 
-[Setup guide](docs/setup.md) · [Security and privacy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+## Features and examples
 
-## At the print shop
+| Task | Example request | Expected output |
+| --- | --- | --- |
+| Image recognition | Turn this handwritten order into a spreadsheet. Leave unclear numbers blank and highlight those cells in yellow. | Excel workbook |
+| Image generation | Make a landscape poster for a night bike ride. Leave the top right corner open for the date. | PNG image |
+| Image editing | Make a portrait version of that poster and change the headlights to warm yellow. | Edited image |
+| Excel | Insert three rows after row 10. Copy the formulas from above and keep the existing row heights, column widths and borders. | XLSX |
+| Word | Compare these two contract templates. Put the changed clauses side by side and keep their clause numbers. | DOCX comparison table |
+| PDF extraction | Combine the model numbers, unit prices and lead times from these three quotes. Include the source page for each row. | XLSX or CSV |
+| PowerPoint | Turn this monthly report into five slides. On slide two, chart the sales trend using the attached workbook. | Editable PPTX |
+| Print layout | The Notes column prints on a page of its own. Fit all columns across one A4 landscape page and send the workbook and a print preview. | XLSX and PDF |
+| Questions and web research | Compare the weight and battery life of these two cameras. Link to the manufacturer’s specifications. | Text with sources |
 
-> **Dad**　📎 `Delivery note.xlsx`
->
-> **Dad**　`@Helper` Can you fit this on one sheet of A4? Keep the text big enough to read. I need a PDF to send to the shop.
->
-> **Helper**　`@Dad` It fits in landscape. The longest note wraps onto a second line. I’ve included the spreadsheet so you can reuse it for the next delivery.<br>
-> 📎 `Delivery note.pdf`　📎 `Delivery note - print.xlsx`
->
-> **Dad**　`@Helper` Hang on, can you leave a couple of lines at the bottom for a signature?
+Generating and editing images requires access to the Codex image tool. Full Office support depends on the host’s document skills and runtime. LibreOffice renders the print previews, so page breaks can differ from Microsoft Office.
 
-Dad can pick up where he left off without uploading the file again. Even if someone else sends a spreadsheet in the meantime, his follow-up still goes to his own Codex session.
+## Quick start
 
-He can check the PDF on his phone before printing. The bot uses LibreOffice for previews, so page breaks can differ from Microsoft Office. Double-check the figures and pagination.
-
-## Other things to try
-
-- **A shift schedule** — “`@Helper` Swap the Saturday morning and evening shifts. Keep each person’s color and leave the row heights and column widths alone.”
-- **Two versions of a contract template in Word** — “`@Helper` Apart from the dates, what changed? Put the old and new wording side by side with the clause numbers.”
-- **A photo of a handwritten order** — “`@Helper` Put this in Excel. If you can’t read a number, leave the cell blank and highlight it in yellow. I’ll fill it in.”
-
-You can also ask questions, look things up on the web, make slides or generate images. Document and image tools depend on the host’s installed runtime and account.
-
-## Who sees what?
-
-Each member has a separate Codex thread, history and workspace. Send `@Helper /new` to start fresh without interrupting anyone else. Old files stay on the Mac until you [remove them](docs/setup.md#data-management).
+Install Xcode Command Line Tools, Go, Python 3.11+, Node.js 22.4+ and Codex CLI on macOS. See the [host and QQ setup guide](docs/setup.md) for prerequisites.
 
 > [!IMPORTANT]
-> **Everyone in the group sees the replies and files.** By default, all members, including newcomers, can use the host’s Codex quota. The Mac stores ordinary messages and attachments even when nobody mentions the bot. Only a mention starts a model turn. Relevant content may be sent to OpenAI. Sandboxed tools can reach public sites and could disclose data. Use a trusted group, get consent first and check your account and platform terms.
-
-## Host a QQ bot on your Mac
-
-Keep the Mac awake and signed in. The bot connects to QQ over an outbound WebSocket, so you don’t need a public IP. If someone sends a file while the Mac is asleep, they may need to resend it after the bot reconnects.
-
-1. Follow the [setup guide](docs/setup.md) to install Xcode Command Line Tools, Go, Python 3.11+, Node.js 22.4+ and Codex CLI. Full Office support also needs the local Codex desktop runtime and document skills.
-2. Create a bot on the [QQ Open Platform](https://q.qq.com/), select WebSocket and invite it to the group. The group owner needs to enable all-message delivery for files sent before a mention. Allow proactive messages for online and offline notices.
-3. Run these commands in Terminal. Sign in, pick the bot from the group’s mention list and send the pairing code in that message. Confirm on the Mac.
+> Use a trusted group with informed consent. By default, every member, including newcomers, can use the host’s Codex quota. Everyone sees the replies and files. The Mac also stores messages and attachments sent without a mention. Relevant content may go to OpenAI. Sandboxed shell tools have public network access and could disclose data. Check your account and platform terms and [review permissions](docs/setup.md#4-review-permissions-and-pair) before pairing.
 
 ```sh
 git clone https://github.com/sparkleMing/qq-codex-agent.git
@@ -56,25 +41,37 @@ cd qq-codex-agent
 ./qq-agent doctor
 ./qq-agent install
 ./qq-agent login
-./qq-agent pair
 ```
 
-<details>
-<summary>Want to try it alone or skip ordinary messages?</summary>
+1. Create a bot on the [QQ Open Platform](https://q.qq.com/), select WebSocket and invite it to the group.
+2. The group owner must enable all-message delivery for files sent before a mention. Allow proactive messages to receive online and offline notices.
+3. Run `./qq-agent pair` and enter the credentials when prompted. Mention the bot with the pairing code in the target group, then confirm in Terminal. Run `./qq-agent status` to check service status and message counts.
 
-Before pairing, run the command below to limit access to the pairing member, ignore unmentioned messages and attachments, and turn off public shell networking and status notices. For an existing installation, run `./qq-agent stop` first and `./qq-agent start` afterwards.
+<details>
+<summary>Trying it on your own?</summary>
+
+After login and before pairing, use these settings to restrict access to the pairing member, ignore ordinary messages and attachments, and disable public shell networking and status notices.
 
 ```sh
 ./qq-agent configure --group off --history off --public off --presence off
 ```
 
-You can turn each flag back `on` individually. Changing this setting leaves existing data in place. The bot can only use attachments delivered by QQ. It can’t browse the group’s file archive.
+Each flag can be turned back `on` separately. For a running installation, use `./qq-agent stop` before changing settings and `./qq-agent start` afterwards.
 
 </details>
 
-## Development and tests
+## Architecture and limits
 
-The QQ gateway and Codex App Server adapter come from [cc-connect v1.5.5](https://github.com/chenhg5/cc-connect/tree/v1.5.5). The [build patch](patches/cc-connect-v1.5.5.patch) applies only to a temporary source tree. Check your changes against [32 synthetic Excel and Word cases](bridge/office_cases/README.md). To [report a bug](https://github.com/sparkleMing/qq-codex-agent/issues), use a made-up example and leave out real messages and credentials.
+- **Routing** — The Go service handles one paired group. It stores messages by sender. A mention starts or resumes that member’s Codex thread and adds their new material since the last successful turn. Each member’s requests run in order. Two members can run tasks concurrently.
+- **Sessions and sandbox** — Each member has a separate workspace and Codex configuration. Shell tools include Python, Node.js and curl. They do not inherit your personal terminal environment. Send `@Helper /new` to start a new thread for yourself. Old data remains until [manually removed](docs/setup.md#data-management).
+- **Delivery** — The bridge checks the files in a fresh output directory for each task. It can send multiple messages, images and attachments in sequence. Per-file limits are 100 MiB in and 200 MiB out. PNG and JPEG images up to 20 MiB display inline. Other supported formats arrive as files. QQ may impose tighter limits.
+- **Availability** — The service starts at macOS login. It can use attachments delivered by QQ but cannot browse the group’s file archive. Resend missed requests after sleep or a network outage.
+
+## Development and testing
+
+The QQ gateway and Codex App Server adapter come from [cc-connect v1.5.5](https://github.com/chenhg5/cc-connect/tree/v1.5.5). The [build patch](patches/cc-connect-v1.5.5.patch) applies only to a temporary source tree. This project implements [member routing](bridge/group.go), [sandbox permissions](bridge/sandbox.toml.in), [document and image instructions](bridge/skills/qq-group-reply/SKILL.md) and [file delivery](bridge/group_delivery.go).
+
+The [local test guide](CONTRIBUTING.md) covers installation, simulated pairing, sandbox checks and document rendering. An optional [suite of 32 synthetic Excel and Word cases](bridge/office_cases/README.md) tests formatting, formulas and pagination with a live model.
 
 [![macOS tests](https://github.com/sparkleMing/qq-codex-agent/actions/workflows/test.yml/badge.svg)](https://github.com/sparkleMing/qq-codex-agent/actions/workflows/test.yml)
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
