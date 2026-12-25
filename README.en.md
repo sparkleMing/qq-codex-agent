@@ -1,6 +1,10 @@
+<p align="center">
+  🌐 &nbsp; <a href="./README.md">简体中文</a> &nbsp; | &nbsp; <strong>English</strong>
+</p>
+
 # QQ Codex Agent · A self-hosted QQ group bot for documents
 
-[简体中文](README.md) · [Setup guide](docs/setup.md) · [Security and privacy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Setup guide](docs/setup.md) · [Security and privacy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 [![macOS tests](https://github.com/sparkleMing/qq-codex-agent/actions/workflows/test.yml/badge.svg)](https://github.com/sparkleMing/qq-codex-agent/actions/workflows/test.yml)
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

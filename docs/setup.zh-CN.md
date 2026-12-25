@@ -1,6 +1,10 @@
+<p align="center">
+  🌐 &nbsp; <strong>简体中文</strong> &nbsp; | &nbsp; <a href="./setup.md">English</a>
+</p>
+
 # 从零搭建 QQ 群 Codex 机器人
 
-[返回首页](../README.md) · [English](setup.md)
+[返回首页](../README.md)
 
 适用范围为一台 Mac、一个机器人、一个可信群。请使用独立的机器人凭据。不要让两个程序同时连接同一个 AppID。
 

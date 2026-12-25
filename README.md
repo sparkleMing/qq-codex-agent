@@ -1,6 +1,10 @@
+<p align="center">
+  🌐 &nbsp; <strong>简体中文</strong> &nbsp; | &nbsp; <a href="./README.en.md">English</a>
+</p>
+
 # QQ Codex Agent · QQ 群 AI 办公助手
 
-[English](README.en.md) · [安装与 QQ 配置](docs/setup.zh-CN.md) · [权限和隐私](SECURITY.md) · [开发与测试](CONTRIBUTING.md)
+[安装与 QQ 配置](docs/setup.zh-CN.md) · [权限和隐私](SECURITY.md) · [开发与测试](CONTRIBUTING.md)
 
 [![macOS tests](https://github.com/sparkleMing/qq-codex-agent/actions/workflows/test.yml/badge.svg)](https://github.com/sparkleMing/qq-codex-agent/actions/workflows/test.yml)
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

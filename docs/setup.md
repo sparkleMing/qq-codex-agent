@@ -1,6 +1,10 @@
+<p align="center">
+  🌐 &nbsp; <a href="./setup.zh-CN.md">简体中文</a> &nbsp; | &nbsp; <strong>English</strong>
+</p>
+
 # Set up a self-hosted QQ bot with Codex CLI on macOS
 
-[Home](../README.en.md) · [中文教程](setup.zh-CN.md)
+[Home](../README.en.md)
 
 Use one Mac, one dedicated bot and one trusted QQ group. Avoid connecting two clients with the same AppID. The pairing prompts and some system notices are in Chinese.
 
